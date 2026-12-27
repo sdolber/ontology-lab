@@ -1,0 +1,94 @@
+@prefix ex:   <https://sourcetoanswer.com/ns/lab#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Things
+
+ex:CrmAccount a owl:Class ;
+    rdfs:label "CRM account" ;
+    ex:storedIn "crm_accounts" ;
+    owl:disjointWith ex:BillingCustomer .
+
+ex:BillingCustomer a owl:Class ;
+    rdfs:label "Billing customer" ;
+    ex:storedIn "billing_customers" ;
+    rdfs:comment "Some have no CRM account, and some CRM accounts have never been billed." .
+
+ex:mayCorrespondTo a owl:ObjectProperty ;
+    rdfs:domain ex:BillingCustomer ;
+    rdfs:range ex:CrmAccount ;
+    ex:storedIn "billing_customers.crm_account_id" .
+
+# Teams
+
+ex:Sales a ex:Team ; rdfs:label "Sales" .
+ex:Finance a ex:Team ; rdfs:label "Finance" .
+
+# Terms people use. Each one points to two different concepts.
+
+ex:term_active_customer a ex:Term ;
+    skos:prefLabel "active customer" ;
+    ex:hasMeaning ex:ActiveCustomerSales , ex:ActiveCustomerFinance ;
+    ex:companyDefault "none" .
+
+ex:term_revenue a ex:Term ;
+    skos:prefLabel "revenue" ;
+    ex:hasMeaning ex:RevenueSales , ex:RevenueFinance ;
+    ex:companyDefault "none" .
+
+ex:term_new_customer a ex:Term ;
+    skos:prefLabel "new customer" ;
+    ex:hasMeaning ex:NewCustomerSales , ex:NewCustomerFinance ;
+    ex:companyDefault "none" .
+
+# Active customer
+
+ex:ActiveCustomerSales a owl:Class ;
+    rdfs:subClassOf ex:CrmAccount ;
+    ex:ownedBy ex:Sales ;
+    ex:rule "Last login is in the last 12 months." ;
+    ex:usesColumn "crm_accounts.last_login_at" ;
+    ex:notToBeConfusedWith ex:ActiveCustomerFinance .
+
+ex:ActiveCustomerFinance a owl:Class ;
+    rdfs:subClassOf ex:BillingCustomer ;
+    ex:ownedBy ex:Finance ;
+    ex:rule "Paid at least one invoice in the last 90 days." ;
+    ex:usesColumn "billing_invoices.paid_at" .
+
+# Revenue
+
+ex:RevenueSales a ex:Measure ;
+    ex:ownedBy ex:Sales ;
+    ex:rule "Total of invoices issued in the period, paid or not. Refunds are not subtracted." ;
+    ex:usesColumn "billing_invoices.issued_at" ;
+    ex:notToBeConfusedWith ex:RevenueFinance .
+
+ex:RevenueFinance a ex:Measure ;
+    ex:ownedBy ex:Finance ;
+    ex:rule "Total of invoices paid in the period, minus refunds made in the period." ;
+    ex:usesColumn "billing_invoices.paid_at" , "billing_refunds.refunded_at" .
+
+# New customer
+
+ex:NewCustomerSales a owl:Class ;
+    rdfs:subClassOf ex:CrmAccount ;
+    ex:ownedBy ex:Sales ;
+    ex:rule "Account was created in the period." ;
+    ex:usesColumn "crm_accounts.created_at" ;
+    ex:notToBeConfusedWith ex:NewCustomerFinance .
+
+ex:NewCustomerFinance a owl:Class ;
+    rdfs:subClassOf ex:BillingCustomer ;
+    ex:ownedBy ex:Finance ;
+    ex:rule "First paid invoice was paid in the period." ;
+    ex:usesColumn "billing_invoices.paid_at" .
+
+# A column to stay away from
+
+ex:accountStatus a owl:DatatypeProperty ;
+    rdfs:domain ex:CrmAccount ;
+    ex:storedIn "crm_accounts.status" ;
+    ex:usedBy "nobody" ;
+    rdfs:comment "Set when an account is created and not maintained." .

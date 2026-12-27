@@ -1,0 +1,3 @@
+{% if a.kind == "answer" %}<p><strong>{{ a.value or "(no value given)" }}</strong></p>{% elif a.kind == "clarify" %}<p><strong>It depends what you mean:</strong></p><ul>{% for m in a.meanings or [] %}<li>{{ m.meaning }}: <strong>{{ m.value }}</strong></li>{% endfor %}</ul>{% else %}<p><strong>Can't be answered from this data.</strong></p>{% endif %}
+<p>{{ a.explanation }}</p>
+{% if a.sources %}<p>Sources: {{ a.sources|join(", ") }}</p>{% endif %}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which customer do you mean? | Source to Answer</title>
+<meta name="description" content="The same 10 questions, asked four ways. Does an ontology help an AI give better answers, or is writing things down enough?">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=Spline+Sans+Mono&display=swap">
+<style>
+:root{--ground:#F0F3EF;--ink:#11201B;--soft:#42514B;--line:#BECAC4;--green:#0F5A47;--fault:#A63A0C;--amber:#7A5200}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:18px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+main,header,footer{max-width:1120px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
+header{padding-top:28px}
+.brand{font-weight:800;letter-spacing:-.02em}
+h1{font-size:clamp(40px,7vw,80px);line-height:1;letter-spacing:-.045em;font-weight:800;margin:56px 0 20px;max-width:14ch}
+h2{font-size:28px;letter-spacing:-.02em;margin:72px 0 8px}
+h3{font-size:22px;line-height:1.3;letter-spacing:-.02em;margin:0}
+p{margin:0 0 12px;max-width:66ch;color:var(--soft)}
+.setups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:24px}
+.card{background:#fff;border-radius:6px;padding:20px}
+.card p{font-size:16px;margin:6px 0 0}
+.big{font-size:52px;line-height:1;font-weight:800;letter-spacing:-.04em;margin:18px 0 4px}
+.big small{font-size:18px;font-weight:500;letter-spacing:0;color:var(--soft)}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:16px 0 0;font-size:16px}
+dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.q{border-top:1px solid var(--line);padding:28px 0}
+.q .kind{font-size:16px;color:var(--soft);margin:4px 0 0}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 24px;margin-top:16px}
+.runs>div{min-width:0}
+.runs strong{font-size:16px}
+details{font-size:16px;margin-top:4px}
+summary{cursor:pointer;min-height:32px;padding:3px 0;font-weight:700}
+summary.right{color:var(--green)}summary.partial,summary.held_back{color:var(--amber)}summary.wrong,summary.error{color:var(--fault)}
+details p,details li{font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+pre{font:13px/1.5 "Spline Sans Mono",monospace;background:var(--ground);padding:10px;border-radius:4px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+form{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:20px}
+label{font-size:16px;font-weight:700;display:block}
+label.wide{flex:1 1 340px}
+input,select,button{font:inherit;min-height:48px;border-radius:4px;border:1px solid #6F7F78;padding:0 14px;width:100%;background:#fff;color:var(--ink);margin-top:4px}
+button{width:auto;background:var(--green);border-color:var(--green);color:#fff;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.note{background:#fff;border-radius:6px;padding:24px;margin-top:24px}
+.err{color:var(--fault);font-weight:700}
+footer{padding-top:72px;padding-bottom:40px;font-size:16px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header><span class="brand">Source to Answer</span></header>
+<main>
+<h1>Which customer do you mean?</h1>
+<p>Fernhollow Supply is a made-up company with an ordinary problem. Sales says it has 48,210 active customers. Finance says 31,874. Both are right.</p>
+<p>{{ 'I asked' if results else 'This lab asks' }} Claude the same 10 questions about it four ways, to see what helps it notice.</p>
+
+<h2>Four ways to ask</h2>
+<p>The data, the instructions and the questions stay the same. Only the background information changes.</p>
+<div class="setups">
+{% for key, s in setups.items() %}
+<section class="card">
+<h3>{{ key }}. {{ s.name }}</h3>
+<p>{{ s.blurb }}</p>
+{% if summary %}{% set c = summary[key] %}
+<div class="big">{{ c.right }} <small>right of {{ c.scored }}</small></div>
+<dl>
+{% for o in outcomes[1:] %}<dt>{{ labels[o] }}</dt><dd>{{ c[o] }}</dd>{% endfor %}
+{% if c.error %}<dt>Not scored (errors)</dt><dd>{{ c.error }}</dd>{% endif %}
+<dt>Named its sources</dt><dd>{{ c.sourced }} of {{ c.sourceable }}</dd>
+<dt>Tokens used</dt><dd>{{ "{:,}".format(c.tokens) }}</dd>
+</dl>
+{% endif %}
+</section>
+{% endfor %}
+</div>
+{% if not results %}<div class="note"><h3>No results yet</h3><p style="margin:8px 0 0">The test hasn't been run. Results will show here once it has.</p></div>{% endif %}
+
+<h2>How answers are scored</h2>
+<p><strong>Right:</strong> the correct answer. For an ambiguous question, that means giving both meanings with both values.</p>
+<p><strong>Partial:</strong> it noticed the question was ambiguous, but missed one of the two values.</p>
+<p><strong>Held back:</strong> it gave no single answer when a better response was possible. Unhelpful, but not misleading.</p>
+<p><strong>Wrong:</strong> a wrong value, or one meaning picked without saying there were two.</p>
+
+{% if live_on or live.error %}
+<h2 id="live">Ask your own</h2>
+{% if live_on %}
+<form method="post" action="/ask#live">
+<label class="wide">Your question<input name="question" minlength="5" maxlength="200" required value="{{ live.question or '' }}"></label>
+<label>Setup<select name="setup">{% for key, s in setups.items() %}<option value="{{ key }}"{% if key == (live.setup or 'D') %} selected{% endif %}>{{ key }}. {{ s.name }}</option>{% endfor %}</select></label>
+<button>Ask Claude</button>
+</form>
+{% endif %}
+{% if live.error %}<p class="err" role="alert" style="margin-top:16px">{{ live.error }}</p>{% endif %}
+{% if live.out %}<div class="note">{% set a = live.out.submitted %}{% include "answer.html" %}{% set queries = live.out.queries %}{% include "queries.html" %}</div>{% endif %}
+{% endif %}
+
+<h2>The 10 questions</h2>
+{% if results %}<p>{{ results.model }}, {{ results.rounds }} round{{ '' if results.rounds == 1 else 's' }}, run on {{ results.run_at[:10] }}. Open any result to see what Claude said and the queries it ran.</p>{% endif %}
+{% for q in questions %}
+<section class="q">
+<h3>{{ q.id }}. {{ q.text }}</h3>
+<p class="kind">{{ {"clear": "One right answer", "ambiguous": "Two right answers", "unanswerable": "The data isn't there"}[q.kind] }}{% if results and results.expected[q.id|string] %}: {% for v in results.expected[q.id|string] %}{{ "{:,}".format(v) if v is number else v }}{{ " or " if not loop.last }}{% endfor %}{% endif %}</p>
+{% if results %}
+<div class="runs">
+{% for key, s in setups.items() %}<div><strong>{{ key }}. {{ s.name }}</strong>
+{% for r in cells[q.id, key] %}<details><summary class="{{ r.outcome }}">{{ labels[r.outcome] }}</summary>
+{% if r.submitted %}{% set a = r.submitted %}{% include "answer.html" %}{% set queries = r.queries %}{% include "queries.html" %}{% else %}<p>{{ r.error }}</p>{% endif %}
+</details>{% endfor %}</div>
+{% endfor %}
+</div>
+{% endif %}
+</section>
+{% endfor %}
+</main>
+<footer>A personal project with made-up data. Views are my own, not my employer's.</footer>
+</body>
+</html>
