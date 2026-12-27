@@ -11,13 +11,26 @@ import re
 OUTCOMES = ["right", "partial", "held_back", "wrong"]
 _NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
+# Numbers that describe the period, not the value: 2026-09-30, Q3 2026, November 2026, last 90 days
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+_PERIOD = re.compile(
+    r"\b\d{4}-\d{2}-\d{2}\b"
+    r"|\b(?:20\d{2}[ -]?)?Q[1-4]\b(?:,?[ -]?20\d{2}\b(?![,.]\d))?"
+    rf"|\b{_MONTH} (?:\d{{1,2}},? )?20\d{{2}}\b(?![,.]\d)"
+    r"|\b\d+[ -](?:day|month)s?\b",
+    re.I,
+)
+
 
 def matches(value, target):
-    """Is this submitted value the expected one? Numbers may be off by up to 1 for rounding."""
+    """Is this submitted value the expected one? Numbers may be off by up to 1 for rounding.
+
+    Only the first number that isn't part of a period counts, so listing several guesses doesn't help.
+    """
     text = str(value or "")
     if isinstance(target, str):
         return re.search(rf"\b{re.escape(target)}\b", text, re.I) is not None
-    found = _NUMBER.search(text)
+    found = _NUMBER.search(_PERIOD.sub(" ", text))
     return bool(found) and abs(float(found.group().replace(",", "")) - target) <= 1
 
 
