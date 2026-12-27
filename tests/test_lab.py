@@ -84,6 +84,24 @@ def test_scoring(qid, submitted, outcome):
     assert scoring.score(Q[qid], expected(Q[qid]), submitted) == outcome
 
 
+@pytest.mark.parametrize("value, target, same", [
+    ("Q3: 28,060,519", 28060519, True),
+    ("Q3 2026: $28,060,519", 28060519, True),
+    ("2026-Q3 revenue was 28060519.00", 28060519, True),
+    ("2026-07-01 to 2026-09-30: 28,060,519", 28060519, True),
+    ("November 2026: 1,234", 1234, True),
+    ("Paid in the last 90 days: 31,874", 31874, True),
+    ("31,874 (last 90 days)", 31874, True),
+    ("2026", 2026, True),
+    ("Q3 2026", 2026, False),
+    ("Q3: 2,026", 2026, True),
+    ("48,210 or 31,874", 31874, False),  # no credit for listing guesses
+    ("Q3 2026: 27,000,000", 28060519, False),
+])
+def test_number_matching(value, target, same):
+    assert scoring.matches(value, target) is same
+
+
 class FakeClient:
     """Stands in for the API: looks at the schema once, then answers every question the same way."""
 
