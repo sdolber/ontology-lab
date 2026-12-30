@@ -4,6 +4,8 @@ A lab for [Source to Answer](https://sourcetoanswer.com). It asks Claude the sam
 
 Everything here is made up: the company, the people and the data.
 
+A second experiment, on how vocabulary size changes the answer, is in [`lab2/`](lab2/README.md).
+
 ## The test
 
 | Setup | What Claude gets |

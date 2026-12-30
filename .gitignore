@@ -13,3 +13,6 @@ __pycache__/
 .env
 
 # results/latest.json is meant to be committed: the web page reads it.
+
+# lab2 working logs. Everything in them ends up in lab2/results/results.json.
+lab2/results/*.jsonl
