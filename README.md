@@ -6,6 +6,8 @@ Everything here is made up: the company, the people and the data.
 
 A second experiment, on how vocabulary size changes the answer, is in [`lab2/`](lab2/README.md).
 
+A third, harder one that costs under $2 is in [`lab3/`](lab3/README.md): what if the right definition is hard to find?
+
 ## The test
 
 | Setup | What Claude gets |

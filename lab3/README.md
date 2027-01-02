@@ -39,3 +39,61 @@ Its answers never count toward the verdict.
 - Difficulty check: at most **$0.25**.
 - Main run: at most **$1.70**. It can be set lower, not higher.
 - Questions run in a fixed random order, and each finishes in all six combinations before the next starts. If the limit stops the run early, what's left is a smaller but balanced sample, and that sample is the result. It isn't topped up later.
+
+## What's being compared
+
+| | Setup | What Claude gets |
+|---|---|---|
+| 1 | Text | Every definition pasted in |
+| 2 | Text + search | The same definitions, behind a search tool |
+| 3 | Ontology + lookup | Tools to find a term and follow its links |
+
+Each runs at 100 and 1,500 terms. The small set sits inside the large one. The model is Claude Haiku 5.5, with the same instructions, effort and 20-step limit for every setup.
+
+There are 24 core terms with four questions each: 18 have one meaning, and 6 mean different things to two teams. Questions never use a term's name. They describe what the number is for, in other words than the definition uses. Each core term also has five lookalikes with a similar name or use and a different rule.
+
+## Running it
+
+From the repository's top folder:
+
+```bash
+pip install -r lab3/requirements.txt
+```
+
+```bash
+export ANTHROPIC_API_KEY=your-key
+```
+
+```bash
+python -m lab3.run check
+```
+
+If the check says the main run can go ahead:
+
+```bash
+python -m lab3.run main
+```
+
+```bash
+python -m lab3.run report
+```
+
+Both runs pick up where they left off after an interruption. The logs in `lab3/results/` are meant to be committed.
+
+The code must be committed before either run starts, and the main run refuses to start or continue if anything in `lab3/` or the lab2 code it uses has changed since the check. The results record the commit. To fix a bug found by the check, commit the fix and use `check --restart`. What earlier checks cost still counts toward the $0.25.
+
+## How it's kept fair
+
+- The text and the ontology are generated from one source, and the tests read both back to prove they hold the same facts.
+- Setups 2 and 3 use the same search index.
+- The reference answers come from SQL. The tests work out every one again from the definitions alone, in plain Python.
+- Nothing tells Claude that a question may have two meanings. The definitions do say when two teams differ, in both formats.
+- "In the last 90 days" can be read a day either way, so any of those counts is accepted.
+
+## Limits
+
+- **Only large differences will show.** The interval is likely to be 12 to 15 points either way, so a real 10-point win would probably be missed.
+- **Several things changed at once since lab2:** the model, the wording, the size and the lookalikes. A win wouldn't say which one caused it.
+- **It's about a small model.** It wouldn't overturn lab2's pilot, where Claude Sonnet got everything right.
+- **Most of the 1,500 terms are filler** that follows patterns. The 120 lookalikes are the hard part.
+- **The spending limits rely on the prices in `agent.py`** and on what the API reports. Retries inside the Anthropic library aren't counted, so set a limit on the account too.

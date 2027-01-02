@@ -1,0 +1,2 @@
+# Everything lab3 needs. It reuses lab2, so the list is the same
+-r ../lab2/requirements.txt
