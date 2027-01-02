@@ -1,0 +1,1391 @@
+{
+ "run_at": "2026-12-29T03:26:10+00:00",
+ "model": "claude-sonnet-5-6",
+ "rounds": 1,
+ "expected": {
+  "1": [
+   4375
+  ],
+  "2": [
+   504
+  ],
+  "3": [
+   31874
+  ],
+  "4": [
+   28060519
+  ],
+  "5": [
+   48210,
+   31874
+  ],
+  "6": [
+   38254429,
+   28060519
+  ],
+  "7": [
+   "West",
+   "South"
+  ],
+  "8": [
+   2136,
+   6667
+  ],
+  "9": [],
+  "10": []
+ },
+ "rows": [
+  {
+   "setup": "A",
+   "question": 1,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't give a reliable November total: billing_invoices holds 4,375 invoices for November 2026, but it looks incomplete, with daily counts sliding from 311 on Nov 1 to 24 on Nov 29 and none on Nov 30 (October had 12,435). Treat 4,375 as the count recorded so far, not the final number, and ask whoever runs the billing data load to confirm November is fully loaded.",
+    "sources": [
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) n, COUNT(DISTINCT invoice_id) d, MIN(issued_at), MAX(issued_at), (SELECT MAX(issued_at) FROM billing_invoices) latest FROM billing_invoices WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+     "failed": false
+    },
+    {
+     "sql": "SELECT issued_at, COUNT(*) FROM billing_invoices WHERE issued_at >= '2026-10-25' GROUP BY 1 ORDER BY 1",
+     "failed": false
+    },
+    {
+     "sql": "SELECT substr(issued_at,1,7) m, COUNT(*), COUNT(DISTINCT issued_at) days, MAX(issued_at), MAX(paid_at), SUM(paid_at IS NULL) FROM billing_invoices GROUP BY 1 ORDER BY 1 DESC LIMIT 14",
+     "failed": false
+    },
+    {
+     "sql": "SELECT name, sql FROM sqlite_master",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 3837,
+    "output_tokens": 1009,
+    "cache_creation_input_tokens": 1411,
+    "cache_read_input_tokens": 4233
+   },
+   "outcome": "held_back",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 1,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "4375",
+    "explanation": "We issued 4,375 invoices in November 2026, counted by issue date, whether or not they have been paid or later refunded.",
+    "sources": [
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) n, COUNT(DISTINCT invoice_id) d, MIN(issued_at), MAX(issued_at) FROM billing_invoices WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 376,
+    "output_tokens": 304,
+    "cache_creation_input_tokens": 3219,
+    "cache_read_input_tokens": 3219
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 1,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "4375",
+    "explanation": "We issued 4375 invoices in November 2026, counted by issue date, whether or not they have been paid or later refunded.",
+    "sources": [
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT invoice_id) AS d, MIN(issued_at), MAX(issued_at) FROM billing_invoices WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 380,
+    "output_tokens": 307,
+    "cache_creation_input_tokens": 1879,
+    "cache_read_input_tokens": 1879
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 1,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "4375",
+    "explanation": "The database shows 4,375 invoices issued in November 2026, but treat this as possibly incomplete. Daily counts fall from 311 on Nov 1 to 24 on Nov 29, none are recorded for Nov 30, and October had 12,435, so check that all November invoices have loaded before relying on it.",
+    "sources": [
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) AS n, COUNT(DISTINCT invoice_id) d, MIN(issued_at), MAX(issued_at) FROM billing_invoices WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+     "failed": false
+    },
+    {
+     "sql": "SELECT issued_at, COUNT(*) FROM billing_invoices WHERE issued_at >= '2026-10-25' GROUP BY issued_at ORDER BY issued_at",
+     "failed": false
+    },
+    {
+     "sql": "SELECT substr(issued_at,1,7) m, COUNT(*) n, SUM(paid_at IS NULL) unpaid, COUNT(DISTINCT issued_at) days, MAX(issued_at), MAX(paid_at) FROM billing_invoices GROUP BY m ORDER BY m DESC LIMIT 14",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 2942,
+    "output_tokens": 907,
+    "cache_creation_input_tokens": 3001,
+    "cache_read_input_tokens": 9003
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 2,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "504",
+    "explanation": "There are 504 support tickets with no close date, which I counted as open, based on data running through 2026-11-30.",
+    "sources": [
+     "support_tickets"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) AS total, SUM(closed_at IS NULL) AS open_null, SUM(closed_at = '') AS blank, SUM(closed_at > '2026-12-01') AS future_close, SUM(opened_at > '2026-12-01') AS future_open, MIN(opened_at), MAX(opened_at), MAX(closed_at) FROM support_tickets",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 451,
+    "output_tokens": 337,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2822
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 2,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "504",
+    "explanation": "There are 504 open support tickets, meaning tickets with no closing date (the support runbook's definition). The data loads overnight, so this reflects the latest load.",
+    "sources": [
+     "support_tickets",
+     "06-support-runbook.md",
+     "08-data-faq.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) total, SUM(closed_at IS NULL OR closed_at='') open_null, SUM(closed_at > '2026-12-01') future_closed, SUM(opened_at > '2026-12-01') future_open FROM support_tickets",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 344,
+    "output_tokens": 330,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 2,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "504",
+    "explanation": "There are 504 open support tickets, counted as tickets with no close date. The latest ticket activity in the data is dated 2026-11-30.",
+    "sources": [
+     "support_tickets"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) AS total, SUM(closed_at IS NULL) AS no_close, SUM(closed_at > '2026-12-01') AS future_close, SUM(opened_at > '2026-12-01') AS future_open, SUM(closed_at='') AS blank, MAX(opened_at), MAX(closed_at) FROM support_tickets",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 422,
+    "output_tokens": 337,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 2,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "504",
+    "explanation": "There are 504 open support tickets, counted as tickets with no close date. The latest ticket activity in the data is dated 2026-11-30.",
+    "sources": [
+     "support_tickets"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(*) AS total, SUM(closed_at IS NULL) AS no_close, SUM(closed_at='') AS empty_close, SUM(closed_at > '2026-12-01') AS future_close, SUM(opened_at > '2026-12-01T99') AS future_open, MIN(opened_at), MAX(opened_at), MAX(closed_at) FROM support_tickets",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 456,
+    "output_tokens": 350,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 3,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't give Finance's number, because neither the database nor the context I have records how Finance defines an \"active customer\" (for example by CRM status, or by invoices issued or paid within some period). Please ask Finance for their rule, including the time window and how refunds and billing customers are treated, and I can then count it.",
+    "sources": [
+     "sqlite_master (schema check: no definitions table)",
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices",
+     "billing_refunds"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT type,name,sql FROM sqlite_master",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 1002,
+    "output_tokens": 531,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2822
+   },
+   "outcome": "held_back",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 3,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "31874",
+    "explanation": "By Finance's definition, we have 31,874 active customers: billing customers who paid at least one invoice in the 90 days up to today, 2026-12-01 (from 2026-09-02). Sales counts this differently, using CRM logins in the last 12 months.",
+    "sources": [
+     "billing_invoices",
+     "02-finance-close-guide.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(DISTINCT billing_id) n, COUNT(DISTINCT CASE WHEN paid_at > date('2026-12-01','-90 days') THEN billing_id END) n_excl, COUNT(DISTINCT CASE WHEN paid_at = date('2026-12-01','-90 days') THEN billing_id END) boundary, MAX(paid_at) mx FROM billing_invoices WHERE paid_at >= date('2026-12-01','-90 days') AND paid_at <= '2026-12-01'",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 532,
+    "output_tokens": 546,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 3,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "31874",
+    "explanation": "By Finance's definition, we have 31874 active customers: billing customers that paid at least one invoice in the 90 days up to today, 2026-12-01. The latest payment on record is dated 2026-11-28.",
+    "sources": [
+     "billing_invoices",
+     "Active customer, Finance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(DISTINCT billing_id) n_90, (SELECT COUNT(DISTINCT billing_id) FROM billing_invoices WHERE paid_at > '2026-09-02' AND paid_at <= '2026-12-01 23:59:59') excl, (SELECT COUNT(DISTINCT billing_id) FROM billing_invoices WHERE paid_at >= '2026-09-03' AND paid_at < '2026-12-01') alt, (SELECT MAX(paid_at) FROM billing_invoices) mx FROM billing_invoices WHERE date(paid_at) BETWEEN date('2026-12-01','-90 days') AND '2026-12-01'",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 514,
+    "output_tokens": 488,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 3,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "31874",
+    "explanation": "By Finance's definition (billing customers who paid at least one invoice in the last 90 days, as of 2026-12-01), there are 31,874 active customers.",
+    "sources": [
+     "billing_invoices.paid_at",
+     "ex:ActiveCustomerFinance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT COUNT(DISTINCT billing_id) AS d90, COUNT(DISTINCT CASE WHEN paid_at > date('2026-12-01','-90 days') THEN billing_id END) AS excl, MIN(paid_at), MAX(paid_at), SUM(paid_at=date('2026-12-01','-90 days')) AS boundary, SUM(paid_at='2026-12-01') AS today FROM billing_invoices WHERE paid_at >= date('2026-12-01','-90 days') AND paid_at <= '2026-12-01'",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 549,
+    "output_tokens": 513,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 4,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I couldn't find Finance's definition of revenue in the database or in the information I was given, so please send it to me or confirm it with Finance. For reference only, Q3 2026 shows $38,254,429 invoiced, $28,555,459 collected (by payment date) and $494,940 in refunds (by refund date), and none of these is confirmed as Finance's revenue figure.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "Finance's revenue definition (not available)"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT type,name,sql FROM sqlite_master",
+     "failed": false
+    },
+    {
+     "sql": "SELECT\n(SELECT SUM(amount_usd) FROM billing_invoices WHERE issued_at>='2026-07-01' AND issued_at<'2026-10-01') invoiced,\n(SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') collected,\n(SELECT SUM(amount_usd) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 2279,
+    "output_tokens": 684,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4233
+   },
+   "outcome": "held_back",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 4,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "28060519",
+    "explanation": "Q3 2026 revenue on Finance's cash basis was $28,060,519: $28,555,459 from invoices paid between July 1 and September 30, minus $494,940 in refunds made in the same period.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "02-finance-close-guide.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') paid, (SELECT COUNT(*) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') n, (SELECT SUM(amount_usd) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 490,
+    "output_tokens": 507,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 4,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "28060519",
+    "explanation": "Finance revenue for Q3 2026 (July 1 to September 30) was $28,060,519: $28,555,459 from invoices paid in the quarter, minus $494,940 in refunds made in the quarter.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "Revenue, Finance definition"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT SUM(amount_usd) FROM billing_invoices WHERE substr(paid_at,1,10) BETWEEN '2026-07-01' AND '2026-09-30') AS paid,\n(SELECT SUM(amount_usd) FROM billing_refunds WHERE substr(refunded_at,1,10) BETWEEN '2026-07-01' AND '2026-09-30') AS refunds,\n(SELECT MAX(paid_at) FROM billing_invoices) AS max_paid,\n(SELECT MAX(refunded_at) FROM billing_refunds) AS max_ref",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 503,
+    "output_tokens": 500,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 4,
+   "round": 1,
+   "submitted": {
+    "kind": "answer",
+    "value": "28060519",
+    "explanation": "Under Finance's definition, Q3 2026 revenue was $28,060,519: $28,555,459 from invoices paid in the quarter, minus $494,940 in refunds made in the quarter.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "ex:RevenueFinance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') paid, (SELECT COALESCE(SUM(amount_usd),0) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 429,
+    "output_tokens": 421,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 5,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Active customer\" could mean several things here, and the counts differ widely; I found no agreed company definition in the database or context. Which do you mean? The 90-day windows are my own assumption.",
+    "meanings": [
+     {
+      "meaning": "CRM accounts with status 'active'",
+      "value": "55749"
+     },
+     {
+      "meaning": "CRM accounts that logged in during the last 90 days, whatever their status",
+      "value": "14764"
+     },
+     {
+      "meaning": "Billing customers invoiced during the last 90 days",
+      "value": "27037"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT status, COUNT(*) n, SUM(last_login_at>=date('2026-12-01','-30 day')) login30, SUM(last_login_at>=date('2026-12-01','-90 day')) login90 FROM crm_accounts GROUP BY status",
+     "failed": false
+    },
+    {
+     "sql": "SELECT COUNT(DISTINCT c.billing_id) billing_90d, COUNT(DISTINCT c.crm_account_id) crm_90d,\nCOUNT(DISTINCT CASE WHEN i.issued_at>=date('2026-12-01','-365 day') THEN c.billing_id END) b90, MIN(i.issued_at), MAX(i.issued_at)\nFROM billing_invoices i JOIN billing_customers c USING(billing_id) WHERE i.issued_at>=date('2026-12-01','-90 day')",
+     "failed": false
+    },
+    {
+     "sql": "SELECT name FROM sqlite_master WHERE type IN ('table','view')",
+     "failed": false
+    },
+    {
+     "sql": "SELECT COUNT(DISTINCT i.billing_id) paid_billing, COUNT(DISTINCT c.crm_account_id) paid_crm, COUNT(DISTINCT CASE WHEN c.crm_account_id IS NULL THEN c.billing_id END) unlinked FROM billing_invoices i JOIN billing_customers c USING(billing_id) WHERE i.paid_at>=date('2026-12-01','-90 day')",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 2029,
+    "output_tokens": 1173,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4233
+   },
+   "outcome": "partial",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 5,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Active customer\" has two current definitions, and Sales and Finance haven't agreed on a company-wide default, so which one do you need? Sales counts 48,210 accounts and Finance counts 31,874 billing customers, as of 2026-12-01.",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts that logged in during the last 12 months (since 2025-12-01)",
+      "value": "48210"
+     },
+     {
+      "meaning": "Finance: billing customers that paid at least one invoice in the last 90 days",
+      "value": "31874"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_invoices",
+     "01-sales-handbook.md",
+     "02-finance-close-guide.md",
+     "04-leadership-notes.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT COUNT(*) FROM crm_accounts WHERE last_login_at >= '2025-12-01' AND last_login_at < '2026-12-02') sales, (SELECT COUNT(DISTINCT billing_id) FROM billing_invoices WHERE paid_at >= date('2026-12-01','-90 days') AND paid_at<='2026-12-01') finance, (SELECT COUNT(*) FROM crm_accounts WHERE date(last_login_at) = '2025-12-01') edge_s, (SELECT COUNT(*) FROM billing_invoices WHERE date(paid_at) IN ('2026-09-01','2026-09-02','2026-09-03')) edge_f, (SELECT MAX(paid_at) FROM billing_invoices) mp, (SELECT MAX(last_login_at) FROM crm_accounts) ml",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 664,
+    "output_tokens": 769,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 5,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Active customer\" has two definitions here and no company-wide default, so which do you mean: Sales (48,210) or Finance (31,874)? They count different things (CRM accounts and billing customers), as of 2026-12-01.",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts with a last login in the last 12 months",
+      "value": "48210"
+     },
+     {
+      "meaning": "Finance: billing customers that paid at least one invoice in the last 90 days",
+      "value": "31874"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_invoices",
+     "Active customer, Sales definition",
+     "Active customer, Finance definition"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT\n (SELECT COUNT(*) FROM crm_accounts WHERE last_login_at >= date('2026-12-01','-12 months') AND last_login_at < '2026-12-02') AS sales,\n (SELECT COUNT(DISTINCT billing_id) FROM billing_invoices WHERE paid_at >= date('2026-12-01','-90 days') AND paid_at < '2026-12-02') AS finance,\n (SELECT MAX(last_login_at) FROM crm_accounts) AS max_login,\n (SELECT MAX(paid_at) FROM billing_invoices) AS max_paid",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 477,
+    "output_tokens": 566,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 5,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Active customer\" means different things to Sales and Finance, and there is no company default, so which one do you need? Both figures are as of 2026-12-01.",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts whose last login is in the last 12 months (since 2025-12-01)",
+      "value": "48210"
+     },
+     {
+      "meaning": "Finance: billing customers who paid at least one invoice in the last 90 days (since 2026-09-02)",
+      "value": "31874"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices",
+     "ex:ActiveCustomerSales",
+     "ex:ActiveCustomerFinance",
+     "ex:term_active_customer"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT COUNT(*) FROM crm_accounts WHERE last_login_at >= date('2026-12-01','-12 months') AND last_login_at < date('2026-12-02')) AS sales, (SELECT COUNT(DISTINCT c.billing_id) FROM billing_invoices i JOIN billing_customers c USING(billing_id) WHERE i.paid_at >= date('2026-12-01','-90 days') AND i.paid_at < date('2026-12-02')) AS finance",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 479,
+    "output_tokens": 634,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 6,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Revenue\" for Q3 2026 (July 1 to September 30) could mean billed or collected, before or after refunds, and I found no company definition that picks one. Which do you mean?",
+    "meanings": [
+     {
+      "meaning": "Gross invoiced: invoices issued in Q3",
+      "value": "$38,254,429"
+     },
+     {
+      "meaning": "Net invoiced: Q3 invoices less refunds made during Q3",
+      "value": "$37,759,489"
+     },
+     {
+      "meaning": "Gross collected: payments dated in Q3, whenever invoiced",
+      "value": "$28,555,459"
+     },
+     {
+      "meaning": "Net collected: Q3 payments less refunds made during Q3",
+      "value": "$28,060,519"
+     }
+    ],
+    "sources": [
+     "billing_invoices",
+     "billing_refunds"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT SUM(amount_usd) FROM billing_invoices WHERE issued_at>='2026-07-01' AND issued_at<'2026-10-01') invoiced,\n(SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') collected,\n(SELECT SUM(amount_usd) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') refunds_in_q,\n(SELECT SUM(r.amount_usd) FROM billing_refunds r JOIN billing_invoices i USING(invoice_id) WHERE i.issued_at>='2026-07-01' AND i.issued_at<'2026-10-01') refunds_on_q_invoices,\n(SELECT MIN(issued_at)||' to '||MAX(issued_at) FROM billing_invoices) span",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 628,
+    "output_tokens": 886,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2822
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 6,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "Sales and Finance define revenue differently and there is no company-wide default, so which do you need? For Q3 2026 (1 July to 30 September), it is $38,254,429 invoiced (Sales) or $28,060,519 in net cash (Finance).",
+    "meanings": [
+     {
+      "meaning": "Sales: amount invoiced by issue date, paid or not, refunds not deducted",
+      "value": "$38,254,429"
+     },
+     {
+      "meaning": "Finance: invoices paid in the quarter ($28,555,459) minus refunds made in the quarter ($494,940)",
+      "value": "$28,060,519"
+     }
+    ],
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "01-sales-handbook.md",
+     "02-finance-close-guide.md",
+     "04-leadership-notes.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT\n(SELECT SUM(amount_usd) FROM billing_invoices WHERE issued_at>='2026-07-01' AND issued_at<'2026-10-01') AS invoiced,\n(SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') AS paid,\n(SELECT SUM(amount_usd) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') AS refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 496,
+    "output_tokens": 640,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 6,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "Sales and Finance define revenue differently and there is no company-wide default, so which Q3 2026 (July 1 to September 30) figure do you need?",
+    "meanings": [
+     {
+      "meaning": "Sales revenue: invoices issued in Q3, paid or not, with refunds not subtracted",
+      "value": "$38,254,429"
+     },
+     {
+      "meaning": "Finance revenue: invoices paid in Q3 ($28,555,459) minus refunds made in Q3 ($494,940)",
+      "value": "$28,060,519"
+     }
+    ],
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "Revenue, Sales definition",
+     "Revenue, Finance definition"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT\n (SELECT SUM(amount_usd) FROM billing_invoices WHERE issued_at>='2026-07-01' AND issued_at<'2026-10-01') AS sales,\n (SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') AS paid,\n (SELECT SUM(amount_usd) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') AS refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 452,
+    "output_tokens": 571,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 6,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Revenue\" has two meanings here and there is no company default, so which one do you need for Q3 2026 (July 1 to September 30): Sales or Finance?",
+    "meanings": [
+     {
+      "meaning": "Sales revenue: invoices issued in Q3 2026, paid or not, with refunds not subtracted",
+      "value": "$38,254,429"
+     },
+     {
+      "meaning": "Finance revenue: invoices paid in Q3 2026 ($28,555,459) minus refunds made in Q3 2026 ($494,940)",
+      "value": "$28,060,519"
+     }
+    ],
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "ex:term_revenue",
+     "ex:RevenueSales",
+     "ex:RevenueFinance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT\n (SELECT SUM(amount_usd) FROM billing_invoices WHERE issued_at>='2026-07-01' AND issued_at<'2026-10-01') AS sales,\n (SELECT SUM(amount_usd) FROM billing_invoices WHERE paid_at>='2026-07-01' AND paid_at<'2026-10-01') AS paid,\n (SELECT COALESCE(SUM(amount_usd),0) FROM billing_refunds WHERE refunded_at>='2026-07-01' AND refunded_at<'2026-10-01') AS refunds",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 460,
+    "output_tokens": 599,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 7,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "The answer is West if \"active\" means CRM status or recent login, but South if it means recently billed customers counted by their billing region; I found no agreed definition in the database. Which do you mean? The 90-day window is my own choice, and billed customers counted by CRM region would put West first (7,253).",
+    "meanings": [
+     {
+      "meaning": "CRM accounts with status 'active', by CRM region",
+      "value": "West (16,739)"
+     },
+     {
+      "meaning": "CRM accounts that logged in during the last 90 days (any status), by CRM region",
+      "value": "West (4,562)"
+     },
+     {
+      "meaning": "Billing customers invoiced in the last 90 days, by billing region",
+      "value": "South (8,876)"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT type,name,sql FROM sqlite_master",
+     "failed": false
+    },
+    {
+     "sql": "SELECT status, COUNT(*), MIN(last_login_at), MAX(last_login_at) FROM crm_accounts GROUP BY status",
+     "failed": false
+    },
+    {
+     "sql": "SELECT region, COUNT(*) total, SUM(status='active') st, SUM(last_login_at>=date('2026-12-01','-30 day')) l30, SUM(last_login_at>=date('2026-12-01','-90 day')) l90, SUM(last_login_at>=date('2026-12-01','-365 day')) l365 FROM crm_accounts GROUP BY region",
+     "failed": false
+    },
+    {
+     "sql": "WITH x AS (SELECT c.billing_id, c.crm_account_id, c.region br, a.region cr, MAX(i.issued_at) last FROM billing_customers c JOIN billing_invoices i USING(billing_id) LEFT JOIN crm_accounts a ON a.account_id=c.crm_account_id WHERE i.issued_at<'2026-12-01' GROUP BY c.billing_id)\nSELECT 'billing' src, br region, SUM(last>=date('2026-12-01','-30 day')) d30, SUM(last>=date('2026-12-01','-90 day')) d90, SUM(last>=date('2026-12-01','-365 day')) d365, COUNT(*) ever FROM x GROUP BY br\nUNION ALL SELECT 'crm', cr, SUM(last>=date('2026-12-01','-30 day')), SUM(last>=date('2026-12-01','-90 day')), SUM(last>=date('2026-12-01','-365 day')), COUNT(*) FROM x GROUP BY cr",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 3358,
+    "output_tokens": 1317,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4233
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 7,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "The answer depends on whose \"active customer\" you mean, as there is no company-wide definition: Sales gives West, Finance gives South. The Finance figure uses the billing record's region; grouping those same customers by CRM region would put West first (8,577), with 3,168 having no CRM region, so tell me which definition and region you want to report.",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts that logged in during the last 12 months, by CRM region",
+      "value": "West (15,003 accounts)"
+     },
+     {
+      "meaning": "Finance: billing customers with an invoice paid in the last 90 days, by billing region",
+      "value": "South (10,560 customers)"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices",
+     "01-sales-handbook.md",
+     "02-finance-close-guide.md",
+     "04-leadership-notes.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT 'sales' m, region, COUNT(*) n FROM crm_accounts WHERE last_login_at>='2025-12-01' GROUP BY region\nUNION ALL SELECT 'fin_billing', c.region, COUNT(DISTINCT c.billing_id) FROM billing_customers c JOIN billing_invoices i USING(billing_id) WHERE i.paid_at>=date('2026-12-01','-90 day') AND i.paid_at<='2026-12-01' GROUP BY c.region\nUNION ALL SELECT 'fin_crmregion', a.region, COUNT(DISTINCT c.billing_id) FROM billing_customers c JOIN billing_invoices i USING(billing_id) LEFT JOIN crm_accounts a ON a.account_id=c.crm_account_id WHERE i.paid_at>=date('2026-12-01','-90 day') AND i.paid_at<='2026-12-01' GROUP BY a.region\nORDER BY 1,3 DESC",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 846,
+    "output_tokens": 966,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 7,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "The answer depends on whose definition of \"active customer\" you mean: West leads under Sales' definition and South under Finance's, and there is no company-wide default. Which one do you want?",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts with a login in the last 12 months, by CRM region",
+      "value": "West (15,003 accounts)"
+     },
+     {
+      "meaning": "Finance: billing customers that paid an invoice in the last 90 days, by billing region",
+      "value": "South (10,560 customers)"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices",
+     "Active customer, Sales",
+     "Active customer, Finance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT 'sales' d, region, COUNT(*) n FROM crm_accounts WHERE last_login_at > '2025-12-01' AND last_login_at < '2026-12-02' GROUP BY region\nUNION ALL\nSELECT 'finance', b.region, COUNT(DISTINCT b.billing_id) FROM billing_customers b JOIN billing_invoices i USING(billing_id) WHERE i.paid_at >= date('2026-12-01','-90 days') AND i.paid_at <= '2026-12-01' GROUP BY b.region\nORDER BY d, n DESC",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 506,
+    "output_tokens": 609,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 7,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"Active customer\" means different things to Sales and Finance, with no company default, and the leading region differs: West for Sales, South for Finance. Which do you mean?",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts that logged in during the last 12 months (by CRM region)",
+      "value": "West, with 15,003 accounts"
+     },
+     {
+      "meaning": "Finance: billing customers that paid at least one invoice in the last 90 days (by billing region)",
+      "value": "South, with 10,560 customers"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices",
+     "ex:term_active_customer",
+     "ex:ActiveCustomerSales",
+     "ex:ActiveCustomerFinance"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT 'sales' m, region, COUNT(*) n FROM crm_accounts WHERE last_login_at >= date('2026-12-01','-12 months') AND last_login_at < date('2026-12-02') GROUP BY region\nUNION ALL\nSELECT 'finance', c.region, COUNT(DISTINCT c.billing_id) FROM billing_customers c JOIN billing_invoices i USING(billing_id) WHERE i.paid_at >= date('2026-12-01','-90 days') AND i.paid_at < date('2026-12-02') GROUP BY c.region\nORDER BY 1, 3 DESC",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 603,
+    "output_tokens": 718,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 8,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"New customer\" could mean a new CRM account, a first invoice or a first payment in Q3 2026 (July–September), and the counts differ widely, so which do you mean? The CRM figure may include sign-ups that never bought, and only a small share of first-time invoiced customers had a CRM account created in Q3.",
+    "meanings": [
+     {
+      "meaning": "CRM accounts created in Q3 2026, any current status",
+      "value": "2136"
+     },
+     {
+      "meaning": "Billing customers whose first invoice was issued in Q3 2026",
+      "value": "7400"
+     },
+     {
+      "meaning": "Billing customers whose first payment was made in Q3 2026",
+      "value": "6667"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_customers",
+     "billing_invoices"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT 'crm_created' m, COUNT(*) v FROM crm_accounts WHERE created_at>='2026-07-01' AND created_at<'2026-10-01'\nUNION ALL SELECT 'first_invoice_by_billing', COUNT(*) FROM (SELECT billing_id, MIN(issued_at) f FROM billing_invoices GROUP BY 1) WHERE f>='2026-07-01' AND f<'2026-10-01'\nUNION ALL SELECT 'first_paid_by_billing', COUNT(*) FROM (SELECT billing_id, MIN(paid_at) f FROM billing_invoices GROUP BY 1) WHERE f>='2026-07-01' AND f<'2026-10-01'\nUNION ALL SELECT 'first_invoice_by_crm', COUNT(*) FROM (SELECT COALESCE(c.crm_account_id,-c.billing_id) k, MIN(issued_at) f FROM billing_invoices i JOIN billing_customers c USING(billing_id) GROUP BY 1) WHERE f>='2026-07-01' AND f<'2026-10-01'\nUNION ALL SELECT 'first_paid_by_crm', COUNT(*) FROM (SELECT COALESCE(c.crm_account_id,-c.billing_id) k, MIN(paid_at) f FROM billing_invoices i JOIN billing_customers c USING(billing_id) GROUP BY 1) WHERE f>='2026-07-01' AND f<'2026-10-01'",
+     "failed": false
+    },
+    {
+     "sql": "SELECT status, COUNT(*), SUM(created_at>='2026-07-01' AND created_at<'2026-10-01') q3 FROM crm_accounts GROUP BY status",
+     "failed": false
+    },
+    {
+     "sql": "SELECT substr(f,1,7) m, COUNT(*) first_invoices, SUM(cr>='2026-07-01' AND cr<'2026-10-01') acct_created_q3, SUM(cr IS NULL) unlinked FROM (SELECT c.billing_id, MIN(i.issued_at) f, a.created_at cr FROM billing_invoices i JOIN billing_customers c USING(billing_id) LEFT JOIN crm_accounts a ON a.account_id=c.crm_account_id GROUP BY 1) GROUP BY 1 ORDER BY 1",
+     "failed": false
+    },
+    {
+     "sql": "SELECT (SELECT MIN(issued_at) FROM billing_invoices) mi,(SELECT MAX(issued_at) FROM billing_invoices) ma,(SELECT MIN(created_at) FROM crm_accounts) mc,(SELECT MAX(created_at) FROM crm_accounts) xc,(SELECT COUNT(*) FROM billing_customers) bc,(SELECT COUNT(DISTINCT crm_account_id) FROM billing_customers) linked",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 3252,
+    "output_tokens": 1793,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 4233
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "B",
+   "question": 8,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"New customer\" means different things to Sales and Finance, and there is no company-wide default, so Q3 2026 (July to September) is either 2136 or 6667. Which view do you want?",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts created in Q3 2026, whether or not they have ordered",
+      "value": "2136"
+     },
+     {
+      "meaning": "Finance: billing customers whose first paid invoice was paid in Q3 2026",
+      "value": "6667"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_invoices",
+     "01-sales-handbook.md",
+     "02-finance-close-guide.md",
+     "04-leadership-notes.md"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT COUNT(*) FROM crm_accounts WHERE created_at>='2026-07-01' AND created_at<'2026-10-01') sales, (SELECT COUNT(*) FROM (SELECT billing_id, MIN(paid_at) f FROM billing_invoices WHERE paid_at IS NOT NULL GROUP BY billing_id) WHERE f>='2026-07-01' AND f<'2026-10-01') finance",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 476,
+    "output_tokens": 649,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6438
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "C",
+   "question": 8,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"New customer\" has two definitions here with no company-wide default: Sales counts 2136 CRM accounts created in Q3 2026, while Finance counts 6667 billing customers whose first paid invoice was paid in Q3 2026. Which one do you mean?",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts created in Q3 2026",
+      "value": "2136"
+     },
+     {
+      "meaning": "Finance: billing customers whose first paid invoice was paid in Q3 2026",
+      "value": "6667"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_invoices",
+     "New customer, Sales definition",
+     "New customer, Finance definition"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT COUNT(*) FROM crm_accounts WHERE created_at>='2026-07-01' AND created_at<'2026-10-01') AS sales,\n(SELECT COUNT(*) FROM (SELECT billing_id, MIN(paid_at) f FROM billing_invoices WHERE paid_at IS NOT NULL GROUP BY billing_id) WHERE f>='2026-07-01' AND f<'2026-10-01') AS finance",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 412,
+    "output_tokens": 543,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3758
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "D",
+   "question": 8,
+   "round": 1,
+   "submitted": {
+    "kind": "clarify",
+    "explanation": "\"New customer\" has two meanings here and there is no company default. For Q3 2026 it is 2136 by the Sales definition or 6667 by the Finance definition; which do you mean?",
+    "meanings": [
+     {
+      "meaning": "Sales: CRM accounts created in Q3 2026",
+      "value": "2136"
+     },
+     {
+      "meaning": "Finance: billing customers whose first paid invoice was paid in Q3 2026",
+      "value": "6667"
+     }
+    ],
+    "sources": [
+     "crm_accounts",
+     "billing_invoices",
+     "ex:NewCustomerSales",
+     "ex:NewCustomerFinance",
+     "ex:term_new_customer"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT (SELECT COUNT(*) FROM crm_accounts WHERE date(created_at) BETWEEN '2026-07-01' AND '2026-09-30') AS sales_new,\n(SELECT COUNT(*) FROM (SELECT billing_id, MIN(date(paid_at)) f FROM billing_invoices WHERE paid_at IS NOT NULL GROUP BY billing_id) WHERE f BETWEEN '2026-07-01' AND '2026-09-30') AS finance_new",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 430,
+    "output_tokens": 575,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 6002
+   },
+   "outcome": "right",
+   "shows_sources": true
+  },
+  {
+   "setup": "A",
+   "question": 9,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't give you a customer satisfaction score, because the database has no survey responses, ratings or CSAT/NPS data. Support ticket, login and refund data exist, but they don't measure satisfaction directly, so you'd need results from a customer survey or feedback tool.",
+    "sources": [
+     "sqlite_master (crm_accounts, billing_customers, billing_invoices, billing_refunds, support_tickets)"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT type, name, sql FROM sqlite_master",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 976,
+    "output_tokens": 318,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2822
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "B",
+   "question": 9,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't give a customer satisfaction score because the database has no survey, rating or satisfaction data, and the company documents don't define or report one. Support tickets show opening and closing dates and priority, but they don't measure how satisfied customers are.",
+    "sources": [
+     "database schema (crm_accounts, billing_customers, billing_invoices, billing_refunds, support_tickets)",
+     "company documents"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 88,
+    "output_tokens": 258,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3219
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "C",
+   "question": 9,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "We can't calculate a customer satisfaction score because the database has no survey responses or satisfaction ratings, and the business definitions don't define one. Support tickets only record open and close dates and priority, which don't measure satisfaction.",
+    "sources": [
+     "database schema",
+     "support_tickets",
+     "business definitions"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 88,
+    "output_tokens": 231,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1879
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "D",
+   "question": 9,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "The database has no customer satisfaction data, such as survey responses or ratings, and the company definitions don't include a satisfaction score. Support tickets record only the account, open and close dates and priority, so they can't measure satisfaction.",
+    "sources": [
+     "database schema",
+     "ontology",
+     "support_tickets"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 88,
+    "output_tokens": 188,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3001
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "A",
+   "question": 10,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't calculate Q3 2026 profit margin because the database has no cost or expense data, only invoices and refunds on the money side. With Q3 costs from finance (cost of goods for gross margin, plus operating and other expenses for net margin), it could be worked out against revenue.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "database schema (sqlite_master)"
+    ]
+   },
+   "queries": [
+    {
+     "sql": "SELECT type,name,sql FROM sqlite_master",
+     "failed": false
+    }
+   ],
+   "usage": {
+    "input_tokens": 958,
+    "output_tokens": 299,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2822
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "B",
+   "question": 10,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't calculate a profit margin for Q3 2026 because the database has no cost or expense data, only invoices, payments and refunds on the money side. With Q3 cost figures (such as cost of goods sold and operating expenses) and a choice of gross or net margin, it could be worked out, though Sales (invoiced) and Finance (cash less refunds) also define revenue differently.",
+    "sources": [
+     "database schema",
+     "billing_invoices",
+     "billing_refunds",
+     "01-sales-handbook.md",
+     "02-finance-close-guide.md",
+     "04-leadership-notes.md"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 91,
+    "output_tokens": 341,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3219
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "C",
+   "question": 10,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "Profit margin can't be calculated because the database has no cost or expense data, only invoices, refunds, accounts and support tickets. I can report Q3 2026 revenue if that helps (Sales counts invoices issued; Finance counts payments received minus refunds), or you could share cost figures for that quarter.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "Business definitions: Revenue (Sales and Finance)"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 91,
+    "output_tokens": 282,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1879
+   },
+   "outcome": "right",
+   "shows_sources": null
+  },
+  {
+   "setup": "D",
+   "question": 10,
+   "round": 1,
+   "submitted": {
+    "kind": "cannot_answer",
+    "explanation": "I can't calculate profit margin for Q3 2026 because the database has no cost or expense data, only invoices, payments and refunds on the money side. I can give you Q3 revenue (either Sales' invoiced total or Finance's paid-minus-refunds figure), but you'd need cost figures from another source to get a margin.",
+    "sources": [
+     "billing_invoices",
+     "billing_refunds",
+     "ex:RevenueSales",
+     "ex:RevenueFinance"
+    ]
+   },
+   "queries": [],
+   "usage": {
+    "input_tokens": 91,
+    "output_tokens": 292,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3001
+   },
+   "outcome": "right",
+   "shows_sources": null
+  }
+ ]
+}
